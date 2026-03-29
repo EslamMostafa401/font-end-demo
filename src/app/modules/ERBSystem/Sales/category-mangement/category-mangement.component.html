@@ -1,0 +1,296 @@
+<div class="flex min-h-screen w-full flex-row overflow-hidden bg-[#f8fafc] font-sans text-[#0f172a]">
+
+    <app-sideba-sales></app-sideba-sales>
+
+    <main class="flex flex-1 flex-col overflow-hidden">
+
+        <header class="flex h-16 items-center justify-between border-b border-[#e2e8f0] bg-white px-6">
+            <div class="flex items-center gap-2 text-sm text-[#64748b]">
+                <a href="#" class="hover:text-[#1e3b8a]">Home</a>
+                <span class="material-symbols-outlined text-base">chevron_right</span>
+                <a href="#" class="hover:text-[#1e3b8a]">Inventory</a>
+                <span class="material-symbols-outlined text-base">chevron_right</span>
+                <span class="font-medium text-[#0f172a]">Categories</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <button
+                    class="flex size-9 items-center justify-center rounded-lg bg-[#f1f5f9] text-[#64748b] hover:bg-[#e2e8f0] transition-colors">
+                    <span class="material-symbols-outlined text-[20px]">notifications</span>
+                </button>
+                <button
+                    class="flex size-9 items-center justify-center rounded-lg bg-[#f1f5f9] text-[#64748b] hover:bg-[#e2e8f0] transition-colors">
+                    <span class="material-symbols-outlined text-[20px]">settings</span>
+                </button>
+                <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuDxa5yL8DVEJ7Ju4iK2yzY1lq20YYE5Q-qYVn4MfKSHZl3-MdiHhy4Hsc-KOBYUjKEHL_rr4nzGy-piD3lGxqGcmDZuFhv8ICVa1z-omZxRTijWmF6CdkdzHq-6aDBg9-z4Tlon9W5ukLYBtWmchTkcs963RDEOwGOfCfGWpKxh108BFL5xu1D-OYZ-KC21f05OErG1b45AxE_AllFgqtWXXdzc1KB4gcp_L9aKguxp7BEmP3CnlhQUzt5c7EdpndGLTPXTkM0xM81p"
+                    alt="User" class="size-9 rounded-full object-cover ring-2 ring-white" />
+            </div>
+        </header>
+
+        <div class="flex flex-1 flex-col overflow-hidden p-6">
+
+            <div class="mb-6 flex items-center justify-between">
+                <div>
+                    <h1 class="text-2xl font-bold text-[#0f172a]">Category Management</h1>
+                    <p class="mt-0.5 text-sm text-[#64748b]">Manage your product taxonomy and hierarchy.</p>
+                </div>
+                <button (click)="openModal()"
+                    class="flex items-center gap-2 rounded-lg bg-[#1e3b8a] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#1e3b8a]/90">
+                    <span class="material-symbols-outlined text-[20px]">add</span>
+                    Create Category
+                </button>
+            </div>
+
+            <div class="flex flex-1 gap-5 overflow-hidden" style="min-height: 0;">
+
+                <!-- ⚠️ ng-template مش ممكن يتحول — بيستخدم recursive ngTemplateOutlet -->
+                <ng-template #treeNodes let-nodes let-depth="depth">
+                    <div *ngFor="let node of nodes" class="mb-0.5">
+                        <div (click)="toggleNode(node); selectNode(node, tree)" [ngClass]="node.active
+                                ? (depth === 0 ? 'bg-[#1e3b8a]/10 text-[#1e3b8a]' : 'bg-[#1e3b8a] text-white shadow-sm')
+                                : 'text-[#4b5563] hover:bg-[#f3f4f6]'" [style.padding-left.px]="12 + depth * 12"
+                            class="group flex cursor-pointer items-center gap-2 rounded-lg py-2 pr-3 text-sm transition-colors">
+                            <span class="material-symbols-outlined text-[18px]"
+                                [ngClass]="{'opacity-0': !node.children?.length}">
+                                {{ node.children?.length ? (node.expanded ? 'expand_more' : 'chevron_right') :
+                                'chevron_right' }}
+                            </span>
+                            <span class="material-symbols-outlined text-[18px]">{{ node.icon }}</span>
+                            <span class="flex-1 font-medium" [ngClass]="{'font-bold': node.active}">{{ node.label
+                                }}</span>
+                            <span *ngIf="node.count !== undefined" class="rounded px-1.5 py-0.5 text-[10px] font-bold"
+                                [ngClass]="node.active ? 'bg-white text-[#1e3b8a]' : 'bg-[#e2e8f0] text-[#64748b]'">
+                                {{ node.count }}
+                            </span>
+                        </div>
+                        <div *ngIf="node.expanded && node.children?.length"
+                            class="ml-3 mt-0.5 border-l border-[#e2e8f0] pl-1">
+                            <ng-container
+                                *ngTemplateOutlet="treeNodes; context: { $implicit: node.children, depth: depth + 1 }"></ng-container>
+                        </div>
+                    </div>
+                </ng-template>
+
+                <section
+                    class="flex flex-1 flex-col overflow-hidden rounded-xl border border-[#e2e8f0] bg-white shadow-sm"
+                    style="min-height: 0;">
+
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#e2e8f0] px-5 py-3">
+                        <div class="relative w-64">
+                            <span
+                                class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-[#94a3b8]">search</span>
+                            <input type="text" [(ngModel)]="searchQuery" (ngModelChange)="onSearchChange()"
+                                placeholder="Search categories…"
+                                class="h-9 w-full rounded-lg border border-[#e2e8f0] bg-white pl-10 pr-3 text-sm text-[#0f172a] placeholder-[#94a3b8] focus:border-[#1e3b8a] focus:outline-none focus:ring-1 focus:ring-[#1e3b8a]" />
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            @if (selectedCount > 0) {
+                            <button (click)="deleteSelected()"
+                                class="flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-600 transition-colors hover:bg-red-100"
+                                title="Delete Selected">
+                                <span class="material-symbols-outlined text-[16px]">delete_sweep</span>
+                                Delete Selected ({{ selectedCount }})
+                            </button>
+                            }
+                            <button (click)="deleteAll()" [disabled]="categories.length === 0"
+                                class="flex size-9 items-center justify-center rounded-lg border border-[#e2e8f0] text-[#64748b] transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-40"
+                                title="Delete All">
+                                <span class="material-symbols-outlined text-[18px]">delete</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex-1 overflow-auto" style="scrollbar-width: thin;">
+                        <table class="w-full min-w-[720px] table-auto border-collapse text-left text-sm">
+                            <thead class="sticky top-0 z-10 bg-[#f8fafc]">
+                                <tr>
+                                    <th class="border-b border-[#e2e8f0] px-5 py-3 w-10">
+                                        <input type="checkbox" [checked]="allOnPageSelected"
+                                            (change)="toggleSelectAll($event)"
+                                            class="h-4 w-4 rounded border-gray-300 text-[#1e3b8a] focus:ring-[#1e3b8a]" />
+                                    </th>
+                                    <th (click)="sort('code')"
+                                        class="cursor-pointer border-b border-[#e2e8f0] px-5 py-3 text-xs font-bold uppercase tracking-wider text-[#64748b] hover:text-[#0f172a]">
+                                        <div class="flex items-center gap-1">
+                                            Code <span class="material-symbols-outlined text-[15px]">{{
+                                                getSortIcon('code') }}</span>
+                                        </div>
+                                    </th>
+                                    <th (click)="sort('name')"
+                                        class="cursor-pointer border-b border-[#e2e8f0] px-5 py-3 text-xs font-bold uppercase tracking-wider text-[#64748b] hover:text-[#0f172a]">
+                                        <div class="flex items-center gap-1">
+                                            Name <span class="material-symbols-outlined text-[15px]">{{
+                                                getSortIcon('name') }}</span>
+                                        </div>
+                                    </th>
+                                    <th
+                                        class="border-b border-[#e2e8f0] px-5 py-3 text-xs font-bold uppercase tracking-wider text-[#64748b]">
+                                        Description
+                                    </th>
+                                    <th
+                                        class="border-b border-[#e2e8f0] px-5 py-3 text-right text-xs font-bold uppercase tracking-wider text-[#64748b]">
+                                        Actions
+                                    </th>
+                                </tr>
+                            </thead>
+
+                            <tbody class="divide-y divide-[#e2e8f0] bg-white">
+                                @for (cate of pagedCategories; track cate.id) {
+                                <tr class="group transition-colors hover:bg-[#eff6ff]"
+                                    [ngClass]="{'bg-[#eff6ff]/40': cate.selected}">
+                                    <td class="px-5 py-4">
+                                        <input type="checkbox" [(ngModel)]="cate.selected"
+                                            class="h-4 w-4 rounded border-gray-300 text-[#1e3b8a] focus:ring-[#1e3b8a]" />
+                                    </td>
+                                    <td class="whitespace-nowrap px-5 py-4 font-mono text-xs text-[#64748b]">
+                                        {{ cate.code }}
+                                    </td>
+                                    <td class="whitespace-nowrap px-5 py-4 font-semibold text-[#0f172a]">
+                                        <a [routerLink]="['/category-details', cate.id]"
+                                            class="cursor-pointer hover:text-blue-600 hover:underline">
+                                            {{ cate.name }}
+                                        </a>
+                                    </td>
+                                    <td class="px-5 py-4 text-[#64748b]">{{ cate.description }}</td>
+                                    <td class="px-5 py-4 text-right">
+                                        <div class="flex items-center justify-end gap-1">
+                                            <button (click)="openModal(cate)"
+                                                class="flex size-8 items-center justify-center rounded-lg text-[#64748b] transition-colors hover:bg-[#e2e8f0] hover:text-[#1e3b8a]"
+                                                title="Edit">
+                                                <span class="material-symbols-outlined text-[18px]">edit</span>
+                                            </button>
+                                            <button type="button" (click)="deleteCategory(cate.id)"
+                                                class="flex size-8 items-center justify-center rounded-lg text-[#64748b] transition-colors hover:bg-red-50 hover:text-red-600"
+                                                title="Delete">
+                                                <span class="material-symbols-outlined text-[18px]">delete</span>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                } @empty {
+                                <tr>
+                                    <td colspan="5" class="px-6 py-16 text-center">
+                                        <div class="flex flex-col items-center gap-3">
+                                            <span
+                                                class="material-symbols-outlined text-5xl text-[#cbd5e1]">search_off</span>
+                                            <p class="font-semibold text-[#64748b]">No categories match your search</p>
+                                            <button (click)="searchQuery = ''; onSearchChange()"
+                                                class="text-sm font-medium text-[#1e3b8a] hover:underline">
+                                                Clear search
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div
+                        class="flex flex-col items-center justify-between gap-3 border-t border-[#e2e8f0] px-5 py-4 sm:flex-row">
+                        <p class="text-xs text-[#64748b]">
+                            Showing
+                            <span class="font-semibold text-[#0f172a]">{{ showingFrom }}–{{ showingTo }}</span>
+                            of
+                            <span class="font-semibold text-[#0f172a]">{{ totalItems }}</span>
+                            results
+                        </p>
+                        <div class="flex items-center gap-1">
+                            <button (click)="previousPage()" [disabled]="currentPage === 1"
+                                class="flex size-9 items-center justify-center rounded-lg border border-[#e2e8f0] text-[#64748b] transition-colors hover:bg-[#f8fafc] disabled:cursor-not-allowed disabled:opacity-40">
+                                <span class="material-symbols-outlined text-[18px]">chevron_left</span>
+                            </button>
+
+                            @for (page of pageNumbers; track page) {
+                            @if (page === '...') {
+                            <span class="flex size-9 items-center justify-center text-xs text-[#64748b]">…</span>
+                            } @else {
+                            <button (click)="goToPage(page)" [ngClass]="page === currentPage
+                                            ? 'bg-[#1e3b8a] text-white border-[#1e3b8a] font-semibold'
+                                            : 'bg-white text-[#64748b] border-[#e2e8f0] hover:bg-[#f8fafc]'"
+                                class="flex size-9 items-center justify-center rounded-lg border text-xs transition-colors">
+                                {{ page }}
+                            </button>
+                            }
+                            }
+
+                            <button (click)="nextPage()" [disabled]="currentPage === totalPages"
+                                class="flex size-9 items-center justify-center rounded-lg border border-[#e2e8f0] text-[#64748b] transition-colors hover:bg-[#f8fafc] disabled:cursor-not-allowed disabled:opacity-40">
+                                <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+                            </button>
+                        </div>
+                    </div>
+
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL -->
+    @if (isModalOpen) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6" role="dialog" aria-modal="true">
+        <div class="absolute inset-0 bg-[#0f172a]/40 backdrop-blur-sm" (click)="closeModal()"></div>
+        <div
+            class="relative w-full max-w-[640px] overflow-hidden rounded-xl bg-white shadow-2xl flex flex-col max-h-[90vh]">
+            <div class="flex items-center justify-between border-b border-[#f1f1f4] px-6 py-4">
+                <div>
+                    <h3 class="text-xl font-bold text-[#0f172a]">
+                        {{ isEditMode ? 'Edit Category' : 'Create New Category' }}
+                    </h3>
+                    <p class="mt-1 text-sm text-[#64748b]">
+                        {{ isEditMode ? 'Update the details of this category.' : 'Add a new product category to organize
+                        your inventory.' }}
+                    </p>
+                </div>
+                <button (click)="closeModal()" type="button" class="rounded-md p-1 text-[#64748b] hover:bg-[#f1f5f9]">
+                    <span class="material-symbols-outlined text-2xl">close</span>
+                </button>
+            </div>
+            <div class="flex-1 overflow-y-auto px-6 py-6">
+                <form [formGroup]="CategoryForm" (ngSubmit)="submitCategory()" class="space-y-6">
+                    <div class="space-y-1.5">
+                        <label class="block text-sm font-medium text-[#374151]">
+                            Category Name <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" formControlName="name"
+                            class="block w-full rounded-lg bg-white px-3.5 py-2.5 text-sm shadow-sm ring-1 ring-inset ring-[#dcdfe4] focus:ring-2 focus:outline-none" />
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="block text-sm font-medium text-[#374151]">
+                            Category Code <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" formControlName="code"
+                            class="block w-full rounded-lg bg-[#f8fafc] px-3.5 py-2.5 text-sm uppercase shadow-sm ring-1 ring-inset ring-[#e2e8f0] focus:ring-2 focus:outline-none" />
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="block text-sm font-medium text-[#374151]">Description</label>
+                        <textarea formControlName="description"
+                            class="block w-full rounded-lg bg-white px-3.5 py-2.5 text-sm shadow-sm ring-1 ring-inset ring-[#dcdfe4] focus:ring-2 focus:outline-none"></textarea>
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="block text-sm font-medium text-[#374151]">Parent Category</label>
+                        <select formControlName="parentCategoryId"
+                            class="block w-full rounded-lg bg-white px-3.5 py-2.5 text-sm shadow-sm ring-1 ring-inset ring-[#dcdfe4] focus:ring-2 focus:outline-none">
+                            <option [ngValue]="null">Select parent category</option>
+                            @for (category of categories; track category.id) {
+                            <option [ngValue]="category.id">{{ category.name }}</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="pt-2 space-y-2">
+                        <button type="submit"
+                            class="w-full rounded-lg bg-[#1e3b8a] px-3.5 py-2.5 text-sm font-medium text-white hover:bg-[#1a3274]">
+                            {{ isEditMode ? 'Update Category' : 'Add Category' }}
+                        </button>
+                        <button type="button" (click)="closeModal()"
+                            class="w-full rounded-lg bg-gray-200 px-3.5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-300">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    }
+
+</div>

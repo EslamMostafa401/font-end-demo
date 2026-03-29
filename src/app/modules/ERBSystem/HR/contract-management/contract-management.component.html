@@ -1,0 +1,227 @@
+<div class="relative flex min-h-screen flex-col overflow-x-hidden bg-slate-50 font-sans text-slate-900">
+
+    <!-- Header -->
+    <header
+        class="sticky top-0 z-50 flex items-center justify-between border-b border-slate-200 bg-white/80 backdrop-blur-md px-6 py-3 lg:px-10">
+        <div class="flex items-center gap-8">
+            <!-- Logo -->
+            <div class="flex items-center gap-3">
+                <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#2563EB] text-white">
+                    <span class="material-symbols-outlined">shield_person</span>
+                </div>
+                <h2 class="hidden text-xl font-bold tracking-tight text-slate-900 sm:block">Nexus ERP</h2>
+            </div>
+            <!-- Search -->
+            <div class="hidden md:flex">
+                <label class="relative flex h-10 w-72 items-center">
+                    <span class="material-symbols-outlined absolute left-3 text-slate-400 text-lg">search</span>
+                    <input [(ngModel)]="searchQuery"
+                        class="h-full w-full rounded-xl border-none bg-slate-100 pl-10 pr-4 text-sm focus:ring-2 focus:ring-blue-200 outline-none placeholder:text-slate-500"
+                        placeholder="Search contracts, employees..." type="text" />
+                </label>
+            </div>
+        </div>
+
+        <!-- Right side -->
+        <div class="flex items-center gap-4">
+            <div class="flex items-center gap-2 border-r border-slate-200 pr-4">
+                <button
+                    class="flex h-10 w-10 items-center justify-center rounded-xl text-slate-600 hover:bg-slate-100 transition-colors">
+                    <span class="material-symbols-outlined">notifications</span>
+                </button>
+                <button
+                    class="flex h-10 w-10 items-center justify-center rounded-xl text-slate-600 hover:bg-slate-100 transition-colors">
+                    <span class="material-symbols-outlined">settings</span>
+                </button>
+            </div>
+            <div class="flex items-center gap-3 pl-2">
+                <div class="hidden text-right lg:block">
+                    <p class="text-sm font-semibold text-slate-900">Alex Rivera</p>
+                    <p class="text-xs text-slate-500">HR Administrator</p>
+                </div>
+                <div class="h-10 w-10 rounded-full bg-slate-200 ring-2 ring-blue-100 overflow-hidden">
+                    <img alt="Profile" class="h-full w-full object-cover"
+                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuACnNI9EySlraG1Xg5Iq2Y9ct3ykcFhUyeaGtDkQJZZWrHsVxKH8NIfytiMs0H5Mbrnr4XWvhYyVouXZYHSARDTXuH3p7fN45HaDYn7f3hgGFR7DKmiZ3QDeUsY0_gkOdFHMDJD943pq9UmtJPKpGyzNW3fXnEQY4bQ0NjtOzJ1VwoC-QkXhvp5aFtPlXC1ATXhfe7_PTueWGg-wnCKbDtOb1wzXxBd4zq_v4jmMDC5guIere2kkbT7nf9d9YrKyzu7ry2p9-J_MDuh" />
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="flex flex-1">
+
+        <!-- Sidebar -->
+        <aside class="hidden w-64 flex-col border-r border-slate-200 bg-white p-6 lg:flex">
+            <nav class="flex flex-col gap-1">
+                <p class="mb-2 px-3 text-xs font-bold uppercase tracking-wider text-slate-400">Main Menu</p>
+                <a *ngFor="let item of navItems" href="#" [class]="item.active
+            ? 'flex items-center gap-3 rounded-xl bg-blue-50 px-3 py-2.5 text-[#2563EB]'
+            : 'flex items-center gap-3 rounded-xl px-3 py-2.5 text-slate-600 hover:bg-slate-50 transition-colors'">
+                    <span class="material-symbols-outlined">{{ item.icon }}</span>
+                    <span [class]="item.active ? 'text-sm font-semibold' : 'text-sm font-medium'">{{ item.label
+                        }}</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-6 lg:p-10">
+
+            <!-- Page Header -->
+            <div class="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                <div>
+                    <h1 class="text-3xl font-extrabold tracking-tight text-slate-900">Contract Management</h1>
+                    <p class="text-slate-500 mt-1">Monitor and manage employee employment agreements across the
+                        organization.</p>
+                </div>
+                <button
+                    class="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-blue-200 hover:bg-blue-700 transition-all active:scale-95">
+                    <span class="material-symbols-outlined text-[20px]">add</span>
+                    Add New Contract
+                </button>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="mb-6 flex flex-wrap items-center gap-3">
+                <div class="flex items-center gap-2 rounded-xl border border-slate-200 bg-white p-1">
+                    <button *ngFor="let f of statusFilters" (click)="setFilter(f)" [class]="activeFilter === f
+              ? 'rounded-lg bg-slate-100 px-4 py-1.5 text-sm font-semibold text-slate-900'
+              : 'rounded-lg px-4 py-1.5 text-sm font-medium text-slate-500 hover:text-slate-900'">
+                        {{ f }}
+                    </button>
+                </div>
+
+                <button
+                    class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
+                    <span class="material-symbols-outlined text-[18px]">filter_list</span>
+                    Advanced Filters
+                </button>
+
+                <button (click)="exportCSV()"
+                    class="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
+                    <span class="material-symbols-outlined text-[18px]">file_download</span>
+                    Export
+                </button>
+            </div>
+
+            <!-- Table Card -->
+            <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead class="bg-slate-50">
+                            <tr>
+                                <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">Employee
+                                    Name</th>
+                                <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">Contract
+                                    Type</th>
+                                <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">Start
+                                    Date</th>
+                                <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">End Date
+                                </th>
+                                <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">Salary
+                                </th>
+                                <th
+                                    class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500 text-center">
+                                    Status</th>
+                                <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">Actions
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200">
+                            <tr *ngFor="let contract of filteredContracts"
+                                class="group hover:bg-slate-50 transition-colors">
+                                <!-- Employee -->
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="flex items-center gap-3">
+                                        <div
+                                            [class]="'h-9 w-9 rounded-full flex items-center justify-center font-bold text-xs ' + contract.avatarClass">
+                                            {{ contract.initials }}
+                                        </div>
+                                        <div>
+                                            <p class="text-sm font-semibold text-slate-900">{{ contract.employeeName }}
+                                            </p>
+                                            <p class="text-xs text-slate-500">{{ contract.jobTitle }}</p>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <!-- Contract Type -->
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600">{{ contract.contractType
+                                    }}</td>
+
+                                <!-- Start Date -->
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600">{{ contract.startDate }}
+                                </td>
+
+                                <!-- End Date -->
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600">{{ contract.endDate }}
+                                </td>
+
+                                <!-- Salary -->
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-slate-900">{{
+                                    contract.salary }}</td>
+
+                                <!-- Status -->
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="flex justify-center">
+                                        <span
+                                            [class]="'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ' + getStatusClasses(contract.status)">
+                                            <span
+                                                [class]="'mr-1 h-1.5 w-1.5 rounded-full ' + getDotClasses(contract.status)"></span>
+                                            {{ contract.status }}
+                                        </span>
+                                    </div>
+                                </td>
+
+                                <!-- Actions -->
+                                <td class="px-6 py-4 whitespace-nowrap text-right">
+                                    <button class="text-slate-400 hover:text-[#2563EB] transition-colors">
+                                        <span class="material-symbols-outlined">more_vert</span>
+                                    </button>
+                                </td>
+                            </tr>
+
+                            <!-- Empty state -->
+                            <tr *ngIf="filteredContracts.length === 0">
+                                <td colspan="7" class="px-6 py-12 text-center text-sm text-slate-400">
+                                    No contracts match the current filter.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="border-t border-slate-200 bg-slate-50/50 px-6 py-4">
+                    <div class="flex flex-col items-center justify-between gap-4 sm:flex-row">
+                        <p class="text-sm text-slate-500">
+                            Showing
+                            <span class="font-semibold text-slate-900">1</span>
+                            to
+                            <span class="font-semibold text-slate-900">{{ filteredContracts.length }}</span>
+                            of
+                            <span class="font-semibold text-slate-900">12</span>
+                            entries
+                        </p>
+                        <div class="flex items-center gap-2">
+                            <button
+                                class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white p-2 text-slate-600 hover:bg-slate-50 disabled:opacity-50 transition-colors">
+                                <span class="material-symbols-outlined text-[18px]">chevron_left</span>
+                            </button>
+                            <button
+                                class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#2563EB] text-sm font-bold text-white">1</button>
+                            <button
+                                class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">2</button>
+                            <button
+                                class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">3</button>
+                            <button
+                                class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white p-2 text-slate-600 hover:bg-slate-50 transition-colors">
+                                <span class="material-symbols-outlined text-[18px]">chevron_right</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
